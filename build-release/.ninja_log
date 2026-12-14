@@ -1,0 +1,49 @@
+# ninja log v7
+7	1745	1797266164460963409	orc_core_autogen/timestamp	60c227944e3416e3
+7	1745	1797266164460963409	orc_core_autogen/mocs_compilation.cpp	60c227944e3416e3
+7	1745	1797266164460963409	/Users/hantungoprek/PROJECT APP PLUS AI/OPEN REMOTE CAMERA AI/build-release/orc_core_autogen/timestamp	60c227944e3416e3
+7	1745	1797266164460963409	/Users/hantungoprek/PROJECT APP PLUS AI/OPEN REMOTE CAMERA AI/build-release/orc_core_autogen/mocs_compilation.cpp	60c227944e3416e3
+1753	8235	1797266164512056794	CMakeFiles/orc_core.dir/src/settings/SettingsService.cpp.o	c4f8553e0e0c5d83
+1753	8292	1797266164511514611	CMakeFiles/orc_core.dir/src/storage/StorageService.cpp.o	367f80ca9e39a8d1
+1754	8508	1797266164513434959	CMakeFiles/orc_core.dir/src/ui/LiveViewWidget.cpp.o	36bd62c4c61d8d3a
+1755	8883	1797266164514344183	CMakeFiles/orc_core.dir/src/ui/ThumbnailStripWidget.cpp.o	96f7fa7bc363c07c
+1752	8987	1797266164511031331	CMakeFiles/orc_core.dir/src/camera/backends/gphoto2/GPhoto2Backend.cpp.o	f617c8c40525ee43
+1752	10527	1797266164510507535	CMakeFiles/orc_core.dir/orc_core_autogen/mocs_compilation.cpp.o	68d3e9f8a7f81970
+1754	11356	1797266164512797724	CMakeFiles/orc_core.dir/src/application/CameraSessionManager.cpp.o	d46109a46c132e0f
+1757	11834	1797266164515538682	CMakeFiles/orc_core.dir/src/ui/MainWindow.cpp.o	ef4d3d0b5059e98b
+11835	12006	1797266174593460055	liborc_core.a	d292e64b600d02ee
+12007	12224	1797266174941331642	open-remote-camera_autogen/timestamp	5e00104697e54b87
+12007	12224	1797266174941331642	open-remote-camera_autogen/mocs_compilation.cpp	5e00104697e54b87
+12007	12224	1797266174941331642	/Users/hantungoprek/PROJECT APP PLUS AI/OPEN REMOTE CAMERA AI/build-release/open-remote-camera_autogen/timestamp	5e00104697e54b87
+12007	12224	1797266174941331642	/Users/hantungoprek/PROJECT APP PLUS AI/OPEN REMOTE CAMERA AI/build-release/open-remote-camera_autogen/mocs_compilation.cpp	5e00104697e54b87
+12224	12362	1797266174982702484	CMakeFiles/open-remote-camera.dir/open-remote-camera_autogen/mocs_compilation.cpp.o	ce2be42f2b975daf
+12008	15717	1797266178413237891	orc_phase2_tests_autogen/timestamp	704d4d6bae63c825
+12008	15717	1797266178413237891	orc_phase2_tests_autogen/mocs_compilation.cpp	704d4d6bae63c825
+12008	15717	1797266178413237891	/Users/hantungoprek/PROJECT APP PLUS AI/OPEN REMOTE CAMERA AI/build-release/orc_phase2_tests_autogen/timestamp	704d4d6bae63c825
+12008	15717	1797266178413237891	/Users/hantungoprek/PROJECT APP PLUS AI/OPEN REMOTE CAMERA AI/build-release/orc_phase2_tests_autogen/mocs_compilation.cpp	704d4d6bae63c825
+12007	15727	1797266178432712970	orc_unit_tests_autogen/timestamp	ccea03a97d821deb
+12007	15727	1797266178432712970	orc_unit_tests_autogen/mocs_compilation.cpp	ccea03a97d821deb
+12007	15727	1797266178432712970	/Users/hantungoprek/PROJECT APP PLUS AI/OPEN REMOTE CAMERA AI/build-release/orc_unit_tests_autogen/timestamp	ccea03a97d821deb
+12007	15727	1797266178432712970	/Users/hantungoprek/PROJECT APP PLUS AI/OPEN REMOTE CAMERA AI/build-release/orc_unit_tests_autogen/mocs_compilation.cpp	ccea03a97d821deb
+12009	15732	1797266178435320432	orc_phase4_tests_autogen/timestamp	75ab3e9f0d48c856
+12009	15732	1797266178435320432	orc_phase4_tests_autogen/mocs_compilation.cpp	75ab3e9f0d48c856
+12009	15732	1797266178435320432	/Users/hantungoprek/PROJECT APP PLUS AI/OPEN REMOTE CAMERA AI/build-release/orc_phase4_tests_autogen/timestamp	75ab3e9f0d48c856
+12009	15732	1797266178435320432	/Users/hantungoprek/PROJECT APP PLUS AI/OPEN REMOTE CAMERA AI/build-release/orc_phase4_tests_autogen/mocs_compilation.cpp	75ab3e9f0d48c856
+12008	15751	1797266178445513438	orc_phase3_tests_autogen/timestamp	70b0e329125b4a50
+12008	15751	1797266178445513438	orc_phase3_tests_autogen/mocs_compilation.cpp	70b0e329125b4a50
+12008	15751	1797266178445513438	/Users/hantungoprek/PROJECT APP PLUS AI/OPEN REMOTE CAMERA AI/build-release/orc_phase3_tests_autogen/timestamp	70b0e329125b4a50
+12008	15751	1797266178445513438	/Users/hantungoprek/PROJECT APP PLUS AI/OPEN REMOTE CAMERA AI/build-release/orc_phase3_tests_autogen/mocs_compilation.cpp	70b0e329125b4a50
+15721	15838	1797266178479301397	CMakeFiles/orc_phase2_tests.dir/orc_phase2_tests_autogen/mocs_compilation.cpp.o	5e9d1e192754f75d
+15728	15846	1797266178486405983	CMakeFiles/orc_unit_tests.dir/orc_unit_tests_autogen/mocs_compilation.cpp.o	3825fb62deac4cce
+15733	15846	1797266178492002443	CMakeFiles/orc_phase4_tests.dir/orc_phase4_tests_autogen/mocs_compilation.cpp.o	1813c057d9738025
+15753	15872	1797266178511940872	CMakeFiles/orc_phase3_tests.dir/orc_phase3_tests_autogen/mocs_compilation.cpp.o	d82a03633c6b6fb2
+12224	17141	1797266174983237061	CMakeFiles/open-remote-camera.dir/src/app/main.cpp.o	c152f5119bc057b8
+17141	17572	1797266179899836293	open-remote-camera.app/Contents/MacOS/open-remote-camera	79f4fedd953b112a
+15734	21091	1797266178492474041	CMakeFiles/orc_phase4_tests.dir/tests/unit/TestPhase4UiRefinement.cpp.o	af0ef304e156ca97
+21092	21453	1797266183850576480	orc_phase4_tests	adc0b868238d63c2
+15728	21510	1797266178486838649	CMakeFiles/orc_unit_tests.dir/tests/unit/TestPhase1Core.cpp.o	93b1533b550016fe
+15755	21542	1797266178513450946	CMakeFiles/orc_phase3_tests.dir/tests/unit/TestPhase3StorageTransfer.cpp.o	31ea54ad684ba1c3
+21510	21914	1797266184268759564	orc_unit_tests	b56e62c7d61856c3
+21542	21958	1797266184301061371	orc_phase3_tests	be30504439273b69
+15721	22332	1797266178479811207	CMakeFiles/orc_phase2_tests.dir/tests/unit/TestPhase2LiveView.cpp.o	d55d0d4586202660
+22333	22699	1797266185091199208	orc_phase2_tests	4fd6535205393fb8

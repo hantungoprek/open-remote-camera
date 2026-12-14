@@ -44,11 +44,24 @@ target_link_libraries(orc_core PUBLIC
     PkgConfig::GPHOTO2
 )
 
-add_executable(open-remote-camera
+add_executable(open-remote-camera WIN32 MACOSX_BUNDLE
     src/app/main.cpp
 )
 
+set_target_properties(open-remote-camera PROPERTIES
+    MACOSX_BUNDLE_BUNDLE_NAME "Open Remote Camera"
+    MACOSX_BUNDLE_GUI_IDENTIFIER "org.openremotecamera.app"
+    MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
+    MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
+)
+
 target_link_libraries(open-remote-camera PRIVATE orc_core)
+
+include(GNUInstallDirs)
+install(TARGETS open-remote-camera
+    BUNDLE DESTINATION .
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+)
 
 enable_testing()
 

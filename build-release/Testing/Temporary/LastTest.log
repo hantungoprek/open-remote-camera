@@ -1,0 +1,134 @@
+Start testing: Dec 14 23:38 WIB
+----------------------------------------------------------
+1/4 Testing: orc_unit_tests
+1/4 Test: orc_unit_tests
+Command: "/Users/hantungoprek/PROJECT APP PLUS AI/OPEN REMOTE CAMERA AI/build-release/orc_unit_tests"
+Directory: /Users/hantungoprek/PROJECT APP PLUS AI/OPEN REMOTE CAMERA AI/build-release
+"orc_unit_tests" start time: Dec 14 23:38 WIB
+Output:
+----------------------------------------------------------
+********* Start testing of TestPhase1Core *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 15.0.0 (clang-1500.3.9.4)), macos 13.7
+PASS   : TestPhase1Core::initTestCase()
+PASS   : TestPhase1Core::storagePreventsOverwriteAndValidatesInput()
+QINFO  : TestPhase1Core::sessionManagerDetectsConnectsAndDisconnects() orc.session: "Scanning USB for cameras..."
+QINFO  : TestPhase1Core::sessionManagerDetectsConnectsAndDisconnects() orc.session: "Detected Canon EOS 60D on usb:020,015"
+QINFO  : TestPhase1Core::sessionManagerDetectsConnectsAndDisconnects() orc.session: "Connecting to camera on usb:020,015..."
+QINFO  : TestPhase1Core::sessionManagerDetectsConnectsAndDisconnects() orc.session: "Connected: Canon EOS 60D (usb:020,015)"
+QINFO  : TestPhase1Core::sessionManagerDetectsConnectsAndDisconnects() orc.session: "Disconnecting camera..."
+QINFO  : TestPhase1Core::sessionManagerDetectsConnectsAndDisconnects() orc.session: "Camera disconnected."
+PASS   : TestPhase1Core::sessionManagerDetectsConnectsAndDisconnects()
+QINFO  : TestPhase1Core::sessionManagerReportsConnectionErrors() orc.session: "Connecting to first available camera..."
+QWARN  : TestPhase1Core::sessionManagerReportsConnectionErrors() orc.session: "Could not claim USB device"
+PASS   : TestPhase1Core::sessionManagerReportsConnectionErrors()
+PASS   : TestPhase1Core::cleanupTestCase()
+Totals: 5 passed, 0 failed, 0 skipped, 0 blacklisted, 193ms
+********* Finished testing of TestPhase1Core *********
+<end of output>
+Test time =   0.44 sec
+----------------------------------------------------------
+Test Passed.
+"orc_unit_tests" end time: Dec 14 23:38 WIB
+"orc_unit_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/4 Testing: orc_phase2_tests
+2/4 Test: orc_phase2_tests
+Command: "/Users/hantungoprek/PROJECT APP PLUS AI/OPEN REMOTE CAMERA AI/build-release/orc_phase2_tests"
+Directory: /Users/hantungoprek/PROJECT APP PLUS AI/OPEN REMOTE CAMERA AI/build-release
+"orc_phase2_tests" start time: Dec 14 23:38 WIB
+Output:
+----------------------------------------------------------
+********* Start testing of TestPhase2LiveView *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 15.0.0 (clang-1500.3.9.4)), macos 13.7
+PASS   : TestPhase2LiveView::initTestCase()
+QINFO  : TestPhase2LiveView::liveViewStreamsFramesAndStopsCleanly() orc.session: "Connecting to first available camera..."
+QINFO  : TestPhase2LiveView::liveViewStreamsFramesAndStopsCleanly() orc.session: "Connected: Canon EOS 60D (usb:020,015)"
+QINFO  : TestPhase2LiveView::liveViewStreamsFramesAndStopsCleanly() orc.session: "Live View started."
+QINFO  : TestPhase2LiveView::liveViewStreamsFramesAndStopsCleanly() orc.session: "Live View stopped."
+PASS   : TestPhase2LiveView::liveViewStreamsFramesAndStopsCleanly()
+QINFO  : TestPhase2LiveView::liveViewDisconnectsOnFatalPreviewError() orc.session: "Connecting to first available camera..."
+QINFO  : TestPhase2LiveView::liveViewDisconnectsOnFatalPreviewError() orc.session: "Connected: Canon EOS 60D (usb:020,015)"
+QINFO  : TestPhase2LiveView::liveViewDisconnectsOnFatalPreviewError() orc.session: "Live View started."
+QWARN  : TestPhase2LiveView::liveViewDisconnectsOnFatalPreviewError() orc.session: "Camera disconnected during Live View"
+PASS   : TestPhase2LiveView::liveViewDisconnectsOnFatalPreviewError()
+QINFO  : TestPhase2LiveView::parameterSetAndShutterPauseResumeLiveView() orc.session: "Connecting to first available camera..."
+QINFO  : TestPhase2LiveView::parameterSetAndShutterPauseResumeLiveView() orc.session: "Connected: Canon EOS 60D (usb:020,015)"
+QINFO  : TestPhase2LiveView::parameterSetAndShutterPauseResumeLiveView() orc.session: "Setting iso = 800"
+QINFO  : TestPhase2LiveView::parameterSetAndShutterPauseResumeLiveView() orc.session: "Live View started."
+QINFO  : TestPhase2LiveView::parameterSetAndShutterPauseResumeLiveView() orc.session: "Triggering shutter release..."
+QINFO  : TestPhase2LiveView::parameterSetAndShutterPauseResumeLiveView() orc.session: "Captured IMG_0001.JPG (945 bytes)"
+QINFO  : TestPhase2LiveView::parameterSetAndShutterPauseResumeLiveView() orc.session: "Live View started."
+PASS   : TestPhase2LiveView::parameterSetAndShutterPauseResumeLiveView()
+PASS   : TestPhase2LiveView::cleanupTestCase()
+Totals: 5 passed, 0 failed, 0 skipped, 0 blacklisted, 212ms
+********* Finished testing of TestPhase2LiveView *********
+<end of output>
+Test time =   0.51 sec
+----------------------------------------------------------
+Test Passed.
+"orc_phase2_tests" end time: Dec 14 23:38 WIB
+"orc_phase2_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/4 Testing: orc_phase3_tests
+3/4 Test: orc_phase3_tests
+Command: "/Users/hantungoprek/PROJECT APP PLUS AI/OPEN REMOTE CAMERA AI/build-release/orc_phase3_tests"
+Directory: /Users/hantungoprek/PROJECT APP PLUS AI/OPEN REMOTE CAMERA AI/build-release
+"orc_phase3_tests" start time: Dec 14 23:38 WIB
+Output:
+----------------------------------------------------------
+********* Start testing of TestPhase3StorageTransfer *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 15.0.0 (clang-1500.3.9.4)), macos 13.7
+PASS   : TestPhase3StorageTransfer::initTestCase()
+QINFO  : TestPhase3StorageTransfer::asyncCaptureSavesUniqueFilesAndEmitsThumbnail() orc.session: "Connecting to first available camera..."
+QINFO  : TestPhase3StorageTransfer::asyncCaptureSavesUniqueFilesAndEmitsThumbnail() orc.session: "Connected: Canon EOS 60D (usb:020,015)"
+QINFO  : TestPhase3StorageTransfer::asyncCaptureSavesUniqueFilesAndEmitsThumbnail() orc.session: "Triggering shutter release..."
+QINFO  : TestPhase3StorageTransfer::asyncCaptureSavesUniqueFilesAndEmitsThumbnail() orc.session: "Captured IMG_0001.JPG (789 bytes)"
+QINFO  : TestPhase3StorageTransfer::asyncCaptureSavesUniqueFilesAndEmitsThumbnail() orc.session: "Saved /private/var/folders/67/xzf2qmgn5cz8w4jlrcww3zxr0000gn/T/orc_phase3_tests-KJqxNq/IMG_0001.JPG"
+QINFO  : TestPhase3StorageTransfer::asyncCaptureSavesUniqueFilesAndEmitsThumbnail() orc.session: "Triggering shutter release..."
+QINFO  : TestPhase3StorageTransfer::asyncCaptureSavesUniqueFilesAndEmitsThumbnail() orc.session: "Captured IMG_0001.JPG (789 bytes)"
+QINFO  : TestPhase3StorageTransfer::asyncCaptureSavesUniqueFilesAndEmitsThumbnail() orc.session: "Saved /private/var/folders/67/xzf2qmgn5cz8w4jlrcww3zxr0000gn/T/orc_phase3_tests-KJqxNq/IMG_0001_1.JPG"
+PASS   : TestPhase3StorageTransfer::asyncCaptureSavesUniqueFilesAndEmitsThumbnail()
+QINFO  : TestPhase3StorageTransfer::unwritableDestinationEmitsSaveFailed() orc.session: "Connecting to first available camera..."
+QINFO  : TestPhase3StorageTransfer::unwritableDestinationEmitsSaveFailed() orc.session: "Connected: Canon EOS 60D (usb:020,015)"
+QINFO  : TestPhase3StorageTransfer::unwritableDestinationEmitsSaveFailed() orc.session: "Triggering shutter release..."
+QINFO  : TestPhase3StorageTransfer::unwritableDestinationEmitsSaveFailed() orc.session: "Captured IMG_0001.JPG (789 bytes)"
+QWARN  : TestPhase3StorageTransfer::unwritableDestinationEmitsSaveFailed() orc.session: "Cannot create destination folder: /private/var/folders/67/xzf2qmgn5cz8w4jlrcww3zxr0000gn/T/orc_phase3_tests-gMrZdc/not_a_dir"
+PASS   : TestPhase3StorageTransfer::unwritableDestinationEmitsSaveFailed()
+PASS   : TestPhase3StorageTransfer::thumbnailStripBoundsHistoryToFiftyItems()
+PASS   : TestPhase3StorageTransfer::cleanupTestCase()
+Totals: 5 passed, 0 failed, 0 skipped, 0 blacklisted, 435ms
+********* Finished testing of TestPhase3StorageTransfer *********
+<end of output>
+Test time =   0.65 sec
+----------------------------------------------------------
+Test Passed.
+"orc_phase3_tests" end time: Dec 14 23:38 WIB
+"orc_phase3_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+4/4 Testing: orc_phase4_tests
+4/4 Test: orc_phase4_tests
+Command: "/Users/hantungoprek/PROJECT APP PLUS AI/OPEN REMOTE CAMERA AI/build-release/orc_phase4_tests"
+Directory: /Users/hantungoprek/PROJECT APP PLUS AI/OPEN REMOTE CAMERA AI/build-release
+"orc_phase4_tests" start time: Dec 14 23:38 WIB
+Output:
+----------------------------------------------------------
+********* Start testing of TestPhase4UiRefinement *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 15.0.0 (clang-1500.3.9.4)), macos 13.7
+PASS   : TestPhase4UiRefinement::initTestCase()
+PASS   : TestPhase4UiRefinement::zoomModesAndMagnifierRenderWithoutError()
+PASS   : TestPhase4UiRefinement::doubleClickRequestsFullscreenToggle()
+PASS   : TestPhase4UiRefinement::cleanupTestCase()
+Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 4ms
+********* Finished testing of TestPhase4UiRefinement *********
+<end of output>
+Test time =   0.32 sec
+----------------------------------------------------------
+Test Passed.
+"orc_phase4_tests" end time: Dec 14 23:38 WIB
+"orc_phase4_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 14 23:38 WIB
