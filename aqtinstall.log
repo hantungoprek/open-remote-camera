@@ -1,0 +1,52 @@
+2026-12-13 23:41:03,215 - aqt.main - INFO - installer 140704274614784 aqtinstall(aqt) v3.3.0 on Python 3.15.0 [CPython Clang 21.0.0 (clang-2100.1.1.101)]
+2026-12-13 23:41:03,216 - aqt.helper - DEBUG - helper 140704274614784 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/mac_x64/desktop/qt6_683/qt6_683/Updates.xml.sha256
+2026-12-13 23:41:15,345 - aqt.helper - DEBUG - helper 140704274614784 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/mac_x64/extensions/qtwebengine/683/clang_64/Updates.xml.sha256
+2026-12-13 23:41:18,440 - aqt.archives - INFO - archives 140704274614784 Found extension qtwebengine
+2026-12-13 23:41:18,441 - aqt.helper - DEBUG - helper 140704274614784 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/mac_x64/extensions/qtpdf/683/clang_64/Updates.xml.sha256
+2026-12-13 23:41:28,351 - aqt.archives - INFO - archives 140704274614784 Found extension qtpdf
+2026-12-13 23:41:29,607 - aqt.helper - DEBUG - helper 140704274614784 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/mac_x64/desktop/qt6_683/qt6_683/qt.qt6.683.clang_64/6.8.3-0-202503201723qtbase-MacOS-MacOS_14-Clang-MacOS-MacOS_14-X86_64-ARM64.7z.sha256
+2026-12-13 23:41:29,610 - aqt.helper - DEBUG - helper 140704274614784 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/mac_x64/desktop/qt6_683/qt6_683/qt.qt6.683.clang_64/6.8.3-0-202503201723qtdeclarative-MacOS-MacOS_14-Clang-MacOS-MacOS_14-X86_64-ARM64.7z.sha256
+2026-12-13 23:41:29,610 - aqt.helper - DEBUG - helper 140704274614784 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/mac_x64/desktop/qt6_683/qt6_683/qt.qt6.683.clang_64/6.8.3-0-202503201723qtsvg-MacOS-MacOS_14-Clang-MacOS-MacOS_14-X86_64-ARM64.7z.sha256
+2026-12-13 23:41:29,614 - aqt.helper - DEBUG - helper 140704274614784 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/mac_x64/desktop/qt6_683/qt6_683/qt.qt6.683.clang_64/6.8.3-0-202503201723qttools-MacOS-MacOS_14-Clang-MacOS-MacOS_14-X86_64-ARM64.7z.sha256
+2026-12-13 23:41:31,146 - aqt.helper - INFO - helper 140704274614784 Downloading qtbase...
+2026-12-13 23:41:31,148 - aqt.helper - INFO - helper 140704274614784 Downloading qtdeclarative...
+2026-12-13 23:41:31,147 - aqt.installer - DEBUG - installer 140704274614784 Download URL: https://download.qt.io/online/qtsdkrepository/mac_x64/desktop/qt6_683/qt6_683/qt.qt6.683.clang_64/6.8.3-0-202503201723qtbase-MacOS-MacOS_14-Clang-MacOS-MacOS_14-X86_64-ARM64.7z
+2026-12-13 23:41:31,150 - aqt.helper - INFO - helper 140704274614784 Downloading qttools...
+2026-12-13 23:41:31,149 - aqt.installer - DEBUG - installer 140704274614784 Download URL: https://download.qt.io/online/qtsdkrepository/mac_x64/desktop/qt6_683/qt6_683/qt.qt6.683.clang_64/6.8.3-0-202503201723qtdeclarative-MacOS-MacOS_14-Clang-MacOS-MacOS_14-X86_64-ARM64.7z
+2026-12-13 23:41:31,151 - aqt.installer - DEBUG - installer 140704274614784 Download URL: https://download.qt.io/online/qtsdkrepository/mac_x64/desktop/qt6_683/qt6_683/qt.qt6.683.clang_64/6.8.3-0-202503201723qttools-MacOS-MacOS_14-Clang-MacOS-MacOS_14-X86_64-ARM64.7z
+2026-12-13 23:41:32,524 - aqt.helper - DEBUG - helper 140704274614784 Asked to redirect(302) to: https://ftp.jaist.ac.jp/pub/qtproject/online/qtsdkrepository/mac_x64/desktop/qt6_683/qt6_683/qt.qt6.683.clang_64/6.8.3-0-202503201723qtdeclarative-MacOS-MacOS_14-Clang-MacOS-MacOS_14-X86_64-ARM64.7z
+2026-12-13 23:41:32,524 - aqt.helper - DEBUG - helper 140704274614784 Asked to redirect(302) to: https://ftp.jaist.ac.jp/pub/qtproject/online/qtsdkrepository/mac_x64/desktop/qt6_683/qt6_683/qt.qt6.683.clang_64/6.8.3-0-202503201723qtbase-MacOS-MacOS_14-Clang-MacOS-MacOS_14-X86_64-ARM64.7z
+2026-12-13 23:41:32,524 - aqt.helper - DEBUG - helper 140704274614784 Asked to redirect(302) to: https://ftp.jaist.ac.jp/pub/qtproject/online/qtsdkrepository/mac_x64/desktop/qt6_683/qt6_683/qt.qt6.683.clang_64/6.8.3-0-202503201723qttools-MacOS-MacOS_14-Clang-MacOS-MacOS_14-X86_64-ARM64.7z
+2026-12-13 23:41:32,524 - aqt.helper - INFO - helper 140704274614784 Redirected: ftp.jaist.ac.jp
+2026-12-13 23:41:32,524 - aqt.helper - INFO - helper 140704274614784 Redirected: ftp.jaist.ac.jp
+2026-12-13 23:41:32,524 - aqt.helper - INFO - helper 140704274614784 Redirected: ftp.jaist.ac.jp
+2026-12-13 23:41:33,110 - aqt.helper - INFO - helper 140704274614784 Downloading qtsvg...
+2026-12-13 23:41:33,111 - aqt.installer - DEBUG - installer 140704274614784 Download URL: https://download.qt.io/online/qtsdkrepository/mac_x64/desktop/qt6_683/qt6_683/qt.qt6.683.clang_64/6.8.3-0-202503201723qtsvg-MacOS-MacOS_14-Clang-MacOS-MacOS_14-X86_64-ARM64.7z
+2026-12-13 23:41:35,014 - aqt.helper - DEBUG - helper 140704274614784 Asked to redirect(302) to: https://ftp.jaist.ac.jp/pub/qtproject/online/qtsdkrepository/mac_x64/desktop/qt6_683/qt6_683/qt.qt6.683.clang_64/6.8.3-0-202503201723qtsvg-MacOS-MacOS_14-Clang-MacOS-MacOS_14-X86_64-ARM64.7z
+2026-12-13 23:41:35,014 - aqt.helper - INFO - helper 140704274614784 Redirected: ftp.jaist.ac.jp
+2026-12-13 23:41:58,071 - aqt.installer - INFO - installer 140704274614784 Finished installation of qtsvg-MacOS-MacOS_14-Clang-MacOS-MacOS_14-X86_64-ARM64.7z in 28.46415360
+2026-12-13 23:41:58,113 - aqt.helper - DEBUG - helper 140704274614784 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/mac_x64/desktop/qt6_683/qt6_683/qt.qt6.683.clang_64/6.8.3-0-202503201723qttranslations-MacOS-MacOS_14-Clang-MacOS-MacOS_14-X86_64-ARM64.7z.sha256
+2026-12-13 23:42:02,284 - aqt.helper - INFO - helper 140704274614784 Downloading qttranslations...
+2026-12-13 23:42:02,285 - aqt.installer - DEBUG - installer 140704274614784 Download URL: https://download.qt.io/online/qtsdkrepository/mac_x64/desktop/qt6_683/qt6_683/qt.qt6.683.clang_64/6.8.3-0-202503201723qttranslations-MacOS-MacOS_14-Clang-MacOS-MacOS_14-X86_64-ARM64.7z
+2026-12-13 23:42:04,562 - aqt.helper - DEBUG - helper 140704274614784 Asked to redirect(302) to: https://ftp.jaist.ac.jp/pub/qtproject/online/qtsdkrepository/mac_x64/desktop/qt6_683/qt6_683/qt.qt6.683.clang_64/6.8.3-0-202503201723qttranslations-MacOS-MacOS_14-Clang-MacOS-MacOS_14-X86_64-ARM64.7z
+2026-12-13 23:42:04,562 - aqt.helper - INFO - helper 140704274614784 Redirected: ftp.jaist.ac.jp
+2026-12-13 23:42:15,718 - aqt.installer - INFO - installer 140704274614784 Finished installation of qttranslations-MacOS-MacOS_14-Clang-MacOS-MacOS_14-X86_64-ARM64.7z in 17.60997817
+2026-12-13 23:49:15,527 - aqt.installer - INFO - installer 140704274614784 Finished installation of qttools-MacOS-MacOS_14-Clang-MacOS-MacOS_14-X86_64-ARM64.7z in 465.91017029
+2026-12-13 23:53:50,924 - aqt.installer - INFO - installer 140704274614784 Finished installation of qtbase-MacOS-MacOS_14-Clang-MacOS-MacOS_14-X86_64-ARM64.7z in 741.37876872
+2026-12-14 00:00:50,381 - aqt.installer - INFO - installer 140704274614784 Finished installation of qtdeclarative-MacOS-MacOS_14-Clang-MacOS-MacOS_14-X86_64-ARM64.7z in 1160.83178457
+2026-12-14 00:00:52,682 - aqt.updater - INFO - updater 140704274614784 Patching /Users/hantungoprek/Qt/6.8.3/macos/bin/qmake
+2026-12-14 00:00:52,695 - aqt.updater - INFO - updater 140704274614784 Patching /Users/hantungoprek/Qt/6.8.3/macos/lib/libQt6QmlLS.prl
+2026-12-14 00:00:52,696 - aqt.updater - INFO - updater 140704274614784 Patching /Users/hantungoprek/Qt/6.8.3/macos/lib/libQt6FbSupport.prl
+2026-12-14 00:00:52,697 - aqt.updater - INFO - updater 140704274614784 Patching /Users/hantungoprek/Qt/6.8.3/macos/lib/libQt6QmlDebug.prl
+2026-12-14 00:00:52,698 - aqt.updater - INFO - updater 140704274614784 Patching /Users/hantungoprek/Qt/6.8.3/macos/lib/libQt6QmlTypeRegistrar.prl
+2026-12-14 00:00:52,698 - aqt.updater - INFO - updater 140704274614784 Patching /Users/hantungoprek/Qt/6.8.3/macos/lib/libQt6QuickTestUtils.prl
+2026-12-14 00:00:52,699 - aqt.updater - INFO - updater 140704274614784 Patching /Users/hantungoprek/Qt/6.8.3/macos/lib/libQt6ExampleIcons.prl
+2026-12-14 00:00:52,699 - aqt.updater - INFO - updater 140704274614784 Patching /Users/hantungoprek/Qt/6.8.3/macos/lib/libQt6QuickControlsTestUtils.prl
+2026-12-14 00:00:52,700 - aqt.updater - INFO - updater 140704274614784 Patching /Users/hantungoprek/Qt/6.8.3/macos/lib/libQt6DeviceDiscoverySupport.prl
+2026-12-14 00:00:52,701 - aqt.updater - INFO - updater 140704274614784 Patching /Users/hantungoprek/Qt/6.8.3/macos/lib/libQt6QmlDom.prl
+2026-12-14 00:00:52,701 - aqt.updater - INFO - updater 140704274614784 Patching /Users/hantungoprek/Qt/6.8.3/macos/lib/libQt6ExamplesAssetDownloader.prl
+2026-12-14 00:00:52,701 - aqt.updater - INFO - updater 140704274614784 Patching /Users/hantungoprek/Qt/6.8.3/macos/lib/libQt6QmlAssetDownloader.prl
+2026-12-14 00:00:52,702 - aqt.updater - INFO - updater 140704274614784 Patching /Users/hantungoprek/Qt/6.8.3/macos/lib/libQt6PacketProtocol.prl
+2026-12-14 00:00:52,702 - aqt.updater - INFO - updater 140704274614784 Patching /Users/hantungoprek/Qt/6.8.3/macos/lib/libQt6QmlToolingSettings.prl
+2026-12-14 00:00:52,703 - aqt.main - INFO - installer 140704274614784 Finished installation
+2026-12-14 00:00:52,703 - aqt.main - INFO - installer 140704274614784 Time elapsed: 1189.54491196 second
