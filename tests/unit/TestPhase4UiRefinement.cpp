@@ -8,6 +8,33 @@ class TestPhase4UiRefinement final : public QObject {
     Q_OBJECT
 
 private slots:
+    void capturedImageStaysVisibleUntilLiveFramesResume() {
+        orc::LiveViewWidget widget;
+        widget.resize(640, 480);
+        widget.setLiveViewActive(true);
+
+        QImage captured(64, 64, QImage::Format_RGB32);
+        captured.fill(Qt::red);
+        widget.showCapturedImage(captured);
+
+        QImage liveFrame(64, 64, QImage::Format_RGB32);
+        liveFrame.fill(Qt::blue);
+        widget.setFrame(liveFrame);
+        QVERIFY(widget.isShowingCapturedImage());
+
+        QImage rendered(widget.size(), QImage::Format_RGB32);
+        rendered.fill(Qt::black);
+        widget.render(&rendered);
+        QCOMPARE(rendered.pixelColor(widget.rect().center()), QColor(Qt::red));
+
+        widget.resumeLiveFrames();
+        widget.setFrame(liveFrame);
+        QVERIFY(!widget.isShowingCapturedImage());
+        rendered.fill(Qt::black);
+        widget.render(&rendered);
+        QCOMPARE(rendered.pixelColor(widget.rect().center()), QColor(Qt::blue));
+    }
+
     void zoomModesAndMagnifierRenderWithoutError() {
         orc::LiveViewWidget widget;
         widget.resize(800, 600);

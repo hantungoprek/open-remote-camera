@@ -26,9 +26,12 @@ public:
 
     PreviewZoomMode zoomMode() const { return zoomMode_; }
     bool isMagnifierEnabled() const { return magnifierEnabled_; }
+    bool isShowingCapturedImage() const { return showingCapturedImage_; }
 
 public slots:
     void setFrame(const QImage& frame);
+    void showCapturedImage(const QImage& image);
+    void resumeLiveFrames();
     void clearFrame();
     void setLiveViewActive(bool active);
     void setZoomMode(orc::PreviewZoomMode mode);
@@ -36,6 +39,7 @@ public slots:
 
 signals:
     void fullscreenToggleRequested();
+    void capturedImageDisplayChanged(bool showing);
 
 protected:
     void paintEvent(QPaintEvent* event) override;
@@ -51,6 +55,7 @@ private:
 
     QImage currentFrame_;
     bool liveViewActive_ = false;
+    bool showingCapturedImage_ = false;
     PreviewZoomMode zoomMode_ = PreviewZoomMode::Fit;
     bool magnifierEnabled_ = false;
 

@@ -5,7 +5,9 @@
 #include <QLoggingCategory>
 #include <QProcess>
 #include <QThread>
+#include <QFileInfo>
 
+#include <cstdlib>
 #include <cstring>
 
 Q_LOGGING_CATEGORY(lcGPhoto2, "orc.backend.gphoto2")
@@ -40,6 +42,71 @@ struct ScopedWidget {
         }
     }
 };
+
+bool findNewestImage(
+    Camera* camera,
+    GPContext* context,
+    const QString& folder,
+    CameraFilePath& newestPath,
+    qint64& newestMtime,
+    int depth = 0) {
+    if (depth > 8) {
+        return false;
+    }
+
+    bool found = false;
+    ScopedCameraList files;
+    if (gp_list_new(&files.list) >= GP_OK &&
+        gp_camera_folder_list_files(camera, folder.toUtf8().constData(), files.list, context) >= GP_OK) {
+        const int count = gp_list_count(files.list);
+        for (int i = 0; i < count; ++i) {
+            const char* name = nullptr;
+            if (gp_list_get_name(files.list, i, &name) < GP_OK || !name) {
+                continue;
+            }
+
+            CameraFileInfo info{};
+            const int infoRc = gp_camera_file_get_info(camera, folder.toUtf8().constData(), name, &info, context);
+            const QString mime = infoRc >= GP_OK ? QString::fromUtf8(info.file.type) : QString();
+            const QString suffix = QFileInfo(QString::fromUtf8(name)).suffix().toLower();
+            const bool image = mime.startsWith(QStringLiteral("image/")) ||
+                suffix == QLatin1String("jpg") || suffix == QLatin1String("jpeg") ||
+                suffix == QLatin1String("png") || suffix == QLatin1String("raw") ||
+                suffix == QLatin1String("cr2") || suffix == QLatin1String("cr3") ||
+                suffix == QLatin1String("nef") || suffix == QLatin1String("arw");
+            if (!image) {
+                continue;
+            }
+
+            const qint64 mtime = infoRc >= GP_OK && (info.file.fields & GP_FILE_INFO_MTIME)
+                ? static_cast<qint64>(info.file.mtime)
+                : 0;
+            if (!found || mtime > newestMtime || (mtime == newestMtime && QString::fromUtf8(name) > QString::fromUtf8(newestPath.name))) {
+                qstrncpy(newestPath.folder, folder.toUtf8().constData(), sizeof(newestPath.folder));
+                qstrncpy(newestPath.name, name, sizeof(newestPath.name));
+                newestMtime = mtime;
+                found = true;
+            }
+        }
+    }
+
+    ScopedCameraList folders;
+    if (gp_list_new(&folders.list) >= GP_OK &&
+        gp_camera_folder_list_folders(camera, folder.toUtf8().constData(), folders.list, context) >= GP_OK) {
+        const int count = gp_list_count(folders.list);
+        for (int i = 0; i < count; ++i) {
+            const char* name = nullptr;
+            if (gp_list_get_name(folders.list, i, &name) < GP_OK || !name) {
+                continue;
+            }
+            const QString child = folder == QLatin1String("/")
+                ? QStringLiteral("/%1").arg(QString::fromUtf8(name))
+                : QStringLiteral("%1/%2").arg(folder, QString::fromUtf8(name));
+            found = findNewestImage(camera, context, child, newestPath, newestMtime, depth + 1) || found;
+        }
+    }
+    return found;
+}
 
 } // namespace
 
@@ -249,25 +316,68 @@ CameraResult GPhoto2Backend::capturePreviewFrame(QByteArray& outJpeg) {
     return CameraResult::success();
 }
 
-CameraResult GPhoto2Backend::captureImage(CaptureResult& outCapture) {
+CameraResult GPhoto2Backend::stopLiveView() {
     std::lock_guard<std::mutex> lock(mutex_);
     if (!camera_) {
-        return CameraResult::failure(CameraErrorCode::DeviceNotFound, QStringLiteral("Camera is not connected."));
+        return CameraResult::success();
     }
 
-    CameraFilePath path{};
-    int rc = gp_camera_capture(camera_, GP_CAPTURE_IMAGE, &path, context_);
+    ScopedWidget config;
+    int rc = gp_camera_get_config(camera_, &config.root, context_);
     if (rc < GP_OK) {
-        return translateError(rc, QStringLiteral("trigger shutter"));
+        return translateError(rc, QStringLiteral("read Live View configuration"));
     }
 
+    CameraWidget* viewfinder = nullptr;
+    const QByteArray key = QByteArrayLiteral("viewfinder");
+    if (gp_widget_get_child_by_name(config.root, key.constData(), &viewfinder) < GP_OK || !viewfinder) {
+        return CameraResult::failure(
+            CameraErrorCode::NotSupported,
+            QStringLiteral("The camera does not expose a remote viewfinder stop control."));
+    }
+
+    CameraWidgetType type{};
+    if (gp_widget_get_type(viewfinder, &type) < GP_OK || type != GP_WIDGET_TOGGLE) {
+        return CameraResult::failure(
+            CameraErrorCode::NotSupported,
+            QStringLiteral("The camera's remote viewfinder control is not a toggle."));
+    }
+
+    int disabled = 0;
+    rc = gp_widget_set_value(viewfinder, &disabled);
+    if (rc < GP_OK) {
+        return translateError(rc, QStringLiteral("disable camera Live View"));
+    }
+    rc = gp_camera_set_config(camera_, config.root, context_);
+    if (rc < GP_OK) {
+        return translateError(rc, QStringLiteral("disable camera Live View"));
+    }
+    return CameraResult::success();
+}
+
+CameraResult GPhoto2Backend::downloadImageLocked(
+    const QString& folder,
+    const QString& name,
+    CaptureResult& outCapture) {
     ScopedCameraFile file;
-    rc = gp_file_new(&file.file);
+    int rc = gp_file_new(&file.file);
     if (rc < GP_OK) {
         return translateError(rc, QStringLiteral("allocate download buffer"));
     }
 
-    rc = gp_camera_file_get(camera_, path.folder, path.name, GP_FILE_TYPE_NORMAL, file.file, context_);
+    const QByteArray folderUtf8 = folder.toUtf8();
+    const QByteArray nameUtf8 = name.toUtf8();
+    constexpr int kDownloadAttempts = 12;
+    for (int attempt = 0; attempt < kDownloadAttempts; ++attempt) {
+        gp_file_clean(file.file);
+        rc = gp_camera_file_get(
+            camera_, folderUtf8.constData(), nameUtf8.constData(), GP_FILE_TYPE_NORMAL, file.file, context_);
+        if (rc >= GP_OK || (rc != GP_ERROR_FILE_NOT_FOUND && rc != GP_ERROR_CAMERA_BUSY) ||
+            attempt + 1 == kDownloadAttempts) {
+            break;
+        }
+        QThread::msleep(250);
+    }
     if (rc < GP_OK) {
         return translateError(rc, QStringLiteral("download captured photo"));
     }
@@ -276,20 +386,215 @@ CameraResult GPhoto2Backend::captureImage(CaptureResult& outCapture) {
     unsigned long size = 0;
     rc = gp_file_get_data_and_size(file.file, &data, &size);
     if (rc < GP_OK || !data || size == 0) {
-        return CameraResult::failure(CameraErrorCode::TransferFailed, QStringLiteral("Downloaded photo data is empty."));
+        return CameraResult::failure(
+            CameraErrorCode::TransferFailed, QStringLiteral("Downloaded photo data is empty."));
     }
 
     outCapture.imageData = QByteArray(data, static_cast<qsizetype>(size));
-    outCapture.suggestedFilename = QString::fromUtf8(path.name);
+    outCapture.suggestedFilename = name;
     const char* mime = nullptr;
     if (gp_file_get_mime_type(file.file, &mime) == GP_OK && mime) {
         outCapture.mimeType = QString::fromUtf8(mime);
     }
 
-    // Never auto-delete files stored on a memory card; only clear Internal RAM captures.
-    if (std::strcmp(path.folder, "/") == 0 && std::strncmp(path.name, "capt", 4) == 0) {
-        gp_camera_file_delete(camera_, path.folder, path.name, context_);
+    if (folder == QLatin1String("/") && name.startsWith(QLatin1String("capt"))) {
+        gp_camera_file_delete(camera_, folderUtf8.constData(), nameUtf8.constData(), context_);
     }
+
+    return CameraResult::success();
+}
+
+CameraResult GPhoto2Backend::pollCapturedImage(CaptureResult& outCapture, bool& captureAvailable) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    captureAvailable = false;
+    if (!camera_) {
+        return CameraResult::failure(CameraErrorCode::DeviceNotFound, QStringLiteral("Camera is not connected."));
+    }
+
+    CameraEventType eventType = GP_EVENT_UNKNOWN;
+    void* eventData = nullptr;
+    const int rc = gp_camera_wait_for_event(camera_, 200, &eventType, &eventData, context_);
+    if (rc < GP_OK) {
+        if (eventData) {
+            std::free(eventData);
+        }
+        if (rc == GP_ERROR_CAMERA_BUSY) {
+            return CameraResult::success();
+        }
+        return translateError(rc, QStringLiteral("wait for camera capture"));
+    }
+
+    if (eventType != GP_EVENT_FILE_ADDED || !eventData) {
+        if (eventData) {
+            std::free(eventData);
+        }
+        return CameraResult::success();
+    }
+
+    const auto* addedPath = static_cast<const CameraFilePath*>(eventData);
+    const QString folder = QString::fromUtf8(addedPath->folder);
+    const QString name = QString::fromUtf8(addedPath->name);
+    std::free(eventData);
+
+    const QString pathKey = folder + QLatin1Char('/') + name;
+    if (recentlyDownloadedPaths_.contains(pathKey)) {
+        return CameraResult::success();
+    }
+
+    captureAvailable = true;
+    const CameraResult result = downloadImageLocked(folder, name, outCapture);
+    if (result.ok) {
+        recentlyDownloadedPaths_.append(pathKey);
+        if (recentlyDownloadedPaths_.size() > 64) {
+            recentlyDownloadedPaths_.removeFirst();
+        }
+    }
+    return result;
+}
+
+CameraResult GPhoto2Backend::captureImage(CaptureResult& outCapture) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (!camera_) {
+        return CameraResult::failure(CameraErrorCode::DeviceNotFound, QStringLiteral("Camera is not connected."));
+    }
+
+    // Some cameras expose reliable tethered capture/download only when the
+    // capture target is their internal RAM. Use it for this transaction, then
+    // put the user's original target back after the transfer.
+    QString previousCaptureTarget;
+    bool restoreCaptureTarget = false;
+    {
+        ScopedWidget config;
+        int configRc = gp_camera_get_config(camera_, &config.root, context_);
+        if (configRc >= GP_OK) {
+            CameraWidget* targetWidget = nullptr;
+            if (gp_widget_get_child_by_name(config.root, "capturetarget", &targetWidget) >= GP_OK && targetWidget) {
+                const char* current = nullptr;
+                if (gp_widget_get_value(targetWidget, &current) >= GP_OK && current) {
+                    previousCaptureTarget = QString::fromUtf8(current);
+                    int choiceCount = gp_widget_count_choices(targetWidget);
+                    bool hasInternalRam = false;
+                    for (int i = 0; i < choiceCount; ++i) {
+                        const char* choice = nullptr;
+                        if (gp_widget_get_choice(targetWidget, i, &choice) >= GP_OK && choice &&
+                            QString::fromUtf8(choice).compare(QStringLiteral("Internal RAM"), Qt::CaseInsensitive) == 0) {
+                            hasInternalRam = true;
+                            break;
+                        }
+                    }
+                    if (hasInternalRam && previousCaptureTarget.compare(QStringLiteral("Internal RAM"), Qt::CaseInsensitive) != 0) {
+                        const QByteArray ram = QByteArrayLiteral("Internal RAM");
+                        configRc = gp_widget_set_value(targetWidget, ram.constData());
+                        if (configRc >= GP_OK) {
+                            configRc = gp_camera_set_config(camera_, config.root, context_);
+                        }
+                        if (configRc < GP_OK) {
+                            return translateError(configRc, QStringLiteral("select Internal RAM for tethered capture"));
+                        }
+                        restoreCaptureTarget = true;
+                    }
+                }
+            }
+        }
+    }
+
+    const auto restoreTarget = [this, &restoreCaptureTarget, &previousCaptureTarget]() {
+        if (!restoreCaptureTarget) {
+            return;
+        }
+        ScopedWidget config;
+        if (gp_camera_get_config(camera_, &config.root, context_) < GP_OK) {
+            qCWarning(lcGPhoto2) << "Could not read camera config to restore capturetarget";
+            return;
+        }
+        CameraWidget* targetWidget = nullptr;
+        const QByteArray key = QByteArrayLiteral("capturetarget");
+        if (gp_widget_get_child_by_name(config.root, key.constData(), &targetWidget) < GP_OK || !targetWidget) {
+            qCWarning(lcGPhoto2) << "Could not find capturetarget to restore";
+            return;
+        }
+        const QByteArray previous = previousCaptureTarget.toUtf8();
+        if (gp_widget_set_value(targetWidget, previous.constData()) < GP_OK ||
+            gp_camera_set_config(camera_, config.root, context_) < GP_OK) {
+            qCWarning(lcGPhoto2) << "Could not restore capturetarget" << previousCaptureTarget;
+            return;
+        }
+        restoreCaptureTarget = false;
+    };
+
+    CameraFilePath path{};
+    int rc = gp_camera_capture(camera_, GP_CAPTURE_IMAGE, &path, context_);
+    if (rc < GP_OK) {
+        if (rc == GP_ERROR_CAMERA_BUSY) {
+            qCInfo(lcGPhoto2) << "Camera is busy; looking for the latest already-captured image to download";
+            // A physical shutter press is reported by libgphoto2 as a
+            // FILE_ADDED event. Drain those events first: folder scans can be
+            // stale while the camera is still finishing the write.
+            for (int attempt = 0; attempt < 12; ++attempt) {
+                CameraEventType eventType = GP_EVENT_UNKNOWN;
+                void* eventData = nullptr;
+                const int eventRc = gp_camera_wait_for_event(camera_, 250, &eventType, &eventData, context_);
+                if (eventRc < GP_OK) {
+                    if (eventData) {
+                        std::free(eventData);
+                    }
+                    if (eventRc == GP_ERROR_CAMERA_BUSY) {
+                        QThread::msleep(250);
+                        continue;
+                    }
+                    break;
+                }
+                if (eventType == GP_EVENT_FILE_ADDED && eventData) {
+                    const auto* addedPath = static_cast<const CameraFilePath*>(eventData);
+                    path = *addedPath;
+                    std::free(eventData);
+                    rc = GP_OK;
+                    break;
+                }
+                if (eventData) {
+                    std::free(eventData);
+                }
+                if (eventType == GP_EVENT_TIMEOUT) {
+                    continue;
+                }
+            }
+
+            // Some drivers do not emit FILE_ADDED for a hardware shutter.
+            // Fall back to locating the newest image on the camera.
+            if (rc < GP_OK) {
+                for (int attempt = 0; attempt < 12; ++attempt) {
+                    qint64 newestMtime = -1;
+                    if (findNewestImage(camera_, context_, QStringLiteral("/"), path, newestMtime)) {
+                        rc = GP_OK;
+                        break;
+                    }
+                    if (attempt + 1 < 12) {
+                        QThread::msleep(250);
+                    }
+                }
+            }
+        }
+    }
+    if (rc < GP_OK) {
+        restoreTarget();
+        return translateError(rc, QStringLiteral("trigger shutter"));
+    }
+
+    const QString folder = QString::fromUtf8(path.folder);
+    const QString name = QString::fromUtf8(path.name);
+    const CameraResult downloadResult = downloadImageLocked(folder, name, outCapture);
+    if (!downloadResult.ok) {
+        restoreTarget();
+        return downloadResult;
+    }
+
+    const QString pathKey = folder + QLatin1Char('/') + name;
+    recentlyDownloadedPaths_.append(pathKey);
+    if (recentlyDownloadedPaths_.size() > 64) {
+        recentlyDownloadedPaths_.removeFirst();
+    }
+
+    restoreTarget();
 
     return CameraResult::success();
 }
@@ -439,6 +744,7 @@ CameraResult GPhoto2Backend::translateError(int gpError, const QString& operatio
 }
 
 void GPhoto2Backend::closeSessionLocked() {
+    recentlyDownloadedPaths_.clear();
     if (camera_) {
         gp_camera_exit(camera_, context_);
         gp_camera_unref(camera_);

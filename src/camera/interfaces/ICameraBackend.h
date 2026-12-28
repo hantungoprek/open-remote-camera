@@ -25,6 +25,16 @@ public:
 
     virtual CameraResult capturePreviewFrame(QByteArray& outJpeg) = 0;
     virtual CameraResult captureImage(CaptureResult& outCapture) = 0;
+    virtual CameraResult stopLiveView() {
+        return CameraResult::failure(
+            CameraErrorCode::NotSupported,
+            QStringLiteral("This camera backend cannot stop Live View on the camera."));
+    }
+    virtual CameraResult pollCapturedImage(CaptureResult& outCapture, bool& captureAvailable) {
+        Q_UNUSED(outCapture);
+        captureAvailable = false;
+        return CameraResult::success();
+    }
 
     virtual CameraResult getParameter(const QString& key, CameraParameter& outParam) = 0;
     virtual CameraResult setParameter(const QString& key, const QString& value) = 0;

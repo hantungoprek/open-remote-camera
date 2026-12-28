@@ -85,7 +85,8 @@ static constexpr auto qt_meta_stringdata_ZN3orc20CameraSessionManagerE = QtMocHe
     "value",
     "triggerAutofocus",
     "triggerShutter",
-    "destinationDirectory"
+    "destinationDirectory",
+    "setCaptureDirectory"
 );
 #else  // !QT_MOC_HAS_STRINGDATA
 #error "qtmochelpers.h not found or too old."
@@ -97,7 +98,7 @@ Q_CONSTINIT static const uint qt_meta_data_ZN3orc20CameraSessionManagerE[] = {
       12,       // revision
        0,       // classname
        0,    0, // classinfo
-      24,   14, // methods
+      25,   14, // methods
        0,    0, // properties
        0,    0, // enums/sets
        0,    0, // constructors
@@ -105,32 +106,33 @@ Q_CONSTINIT static const uint qt_meta_data_ZN3orc20CameraSessionManagerE[] = {
       13,       // signalCount
 
  // signals: name, argc, parameters, tag, flags, initial metatype offsets
-       1,    1,  158,    2, 0x06,    1 /* Public */,
-       5,    1,  161,    2, 0x06,    3 /* Public */,
-       7,    1,  164,    2, 0x06,    5 /* Public */,
-       9,    1,  167,    2, 0x06,    7 /* Public */,
-      12,    1,  170,    2, 0x06,    9 /* Public */,
-      15,    1,  173,    2, 0x06,   11 /* Public */,
-      17,    1,  176,    2, 0x06,   13 /* Public */,
-      20,    2,  179,    2, 0x06,   15 /* Public */,
-      23,    1,  184,    2, 0x06,   18 /* Public */,
-      26,    2,  187,    2, 0x06,   20 /* Public */,
-      29,    1,  192,    2, 0x06,   23 /* Public */,
-      31,    1,  195,    2, 0x06,   25 /* Public */,
-      33,    1,  198,    2, 0x06,   27 /* Public */,
+       1,    1,  164,    2, 0x06,    1 /* Public */,
+       5,    1,  167,    2, 0x06,    3 /* Public */,
+       7,    1,  170,    2, 0x06,    5 /* Public */,
+       9,    1,  173,    2, 0x06,    7 /* Public */,
+      12,    1,  176,    2, 0x06,    9 /* Public */,
+      15,    1,  179,    2, 0x06,   11 /* Public */,
+      17,    1,  182,    2, 0x06,   13 /* Public */,
+      20,    2,  185,    2, 0x06,   15 /* Public */,
+      23,    1,  190,    2, 0x06,   18 /* Public */,
+      26,    2,  193,    2, 0x06,   20 /* Public */,
+      29,    1,  198,    2, 0x06,   23 /* Public */,
+      31,    1,  201,    2, 0x06,   25 /* Public */,
+      33,    1,  204,    2, 0x06,   27 /* Public */,
 
  // slots: name, argc, parameters, tag, flags, initial metatype offsets
-      35,    0,  201,    2, 0x0a,   29 /* Public */,
-      36,    1,  202,    2, 0x0a,   30 /* Public */,
-      36,    0,  205,    2, 0x2a,   32 /* Public | MethodCloned */,
-      38,    0,  206,    2, 0x0a,   33 /* Public */,
-      39,    0,  207,    2, 0x0a,   34 /* Public */,
-      40,    0,  208,    2, 0x0a,   35 /* Public */,
-      41,    0,  209,    2, 0x0a,   36 /* Public */,
-      42,    2,  210,    2, 0x0a,   37 /* Public */,
-      45,    0,  215,    2, 0x0a,   40 /* Public */,
-      46,    1,  216,    2, 0x0a,   41 /* Public */,
-      46,    0,  219,    2, 0x2a,   43 /* Public | MethodCloned */,
+      35,    0,  207,    2, 0x0a,   29 /* Public */,
+      36,    1,  208,    2, 0x0a,   30 /* Public */,
+      36,    0,  211,    2, 0x2a,   32 /* Public | MethodCloned */,
+      38,    0,  212,    2, 0x0a,   33 /* Public */,
+      39,    0,  213,    2, 0x0a,   34 /* Public */,
+      40,    0,  214,    2, 0x0a,   35 /* Public */,
+      41,    0,  215,    2, 0x0a,   36 /* Public */,
+      42,    2,  216,    2, 0x0a,   37 /* Public */,
+      45,    0,  221,    2, 0x0a,   40 /* Public */,
+      46,    1,  222,    2, 0x0a,   41 /* Public */,
+      46,    0,  225,    2, 0x2a,   43 /* Public | MethodCloned */,
+      48,    1,  226,    2, 0x0a,   44 /* Public */,
 
  // signals: parameters
     QMetaType::Void, 0x80000000 | 3,    4,
@@ -159,6 +161,7 @@ Q_CONSTINIT static const uint qt_meta_data_ZN3orc20CameraSessionManagerE[] = {
     QMetaType::Void,
     QMetaType::Void, QMetaType::QString,   47,
     QMetaType::Void,
+    QMetaType::Void, QMetaType::QString,   47,
 
        0        // eod
 };
@@ -238,7 +241,10 @@ Q_CONSTINIT const QMetaObject orc::CameraSessionManager::staticMetaObject = { {
         QtPrivate::TypeAndForceComplete<void, std::false_type>,
         QtPrivate::TypeAndForceComplete<const QString &, std::false_type>,
         // method 'triggerShutter'
-        QtPrivate::TypeAndForceComplete<void, std::false_type>
+        QtPrivate::TypeAndForceComplete<void, std::false_type>,
+        // method 'setCaptureDirectory'
+        QtPrivate::TypeAndForceComplete<void, std::false_type>,
+        QtPrivate::TypeAndForceComplete<const QString &, std::false_type>
     >,
     nullptr
 } };
@@ -272,6 +278,7 @@ void orc::CameraSessionManager::qt_static_metacall(QObject *_o, QMetaObject::Cal
         case 21: _t->triggerAutofocus(); break;
         case 22: _t->triggerShutter((*reinterpret_cast< std::add_pointer_t<QString>>(_a[1]))); break;
         case 23: _t->triggerShutter(); break;
+        case 24: _t->setCaptureDirectory((*reinterpret_cast< std::add_pointer_t<QString>>(_a[1]))); break;
         default: ;
         }
     }
@@ -430,14 +437,14 @@ int orc::CameraSessionManager::qt_metacall(QMetaObject::Call _c, int _id, void *
     if (_id < 0)
         return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 24)
+        if (_id < 25)
             qt_static_metacall(this, _c, _id, _a);
-        _id -= 24;
+        _id -= 25;
     }
     if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
-        if (_id < 24)
+        if (_id < 25)
             qt_static_metacall(this, _c, _id, _a);
-        _id -= 24;
+        _id -= 25;
     }
     return _id;
 }

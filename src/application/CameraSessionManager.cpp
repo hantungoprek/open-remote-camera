@@ -51,6 +51,7 @@ CameraSessionManager::CameraSessionManager(
 
 CameraSessionManager::~CameraSessionManager() {
     workerLiveViewRunning_.store(false);
+    workerCaptureMonitoring_.store(false);
     if (workerThread_.isRunning()) {
         QMetaObject::invokeMethod(worker_, [this]() {
             if (backend_ && backend_->isConnected()) {
@@ -117,6 +118,10 @@ void CameraSessionManager::connectToCamera(const QString& port) {
                 emit parametersUpdated(params);
                 emitLog(QStringLiteral("INFO"),
                         QStringLiteral("Connected: %1 (%2)").arg(dev.model, dev.port));
+                workerCaptureMonitoring_.store(true);
+                QMetaObject::invokeMethod(worker_, [this]() {
+                    scheduleNextCapturePoll();
+                }, Qt::QueuedConnection);
             } else {
                 activeDevice_ = {};
                 lastError_ = result.message;
@@ -131,6 +136,7 @@ void CameraSessionManager::connectToCamera(const QString& port) {
 
 void CameraSessionManager::disconnectCamera() {
     stopLiveView();
+    workerCaptureMonitoring_.store(false);
     emitLog(QStringLiteral("INFO"), QStringLiteral("Disconnecting camera..."));
     QMetaObject::invokeMethod(worker_, [this]() {
         backend_->disconnectCamera();
@@ -168,7 +174,19 @@ void CameraSessionManager::stopLiveView() {
 
     workerLiveViewRunning_.store(false);
     setLiveViewActive(false);
-    emitLog(QStringLiteral("INFO"), QStringLiteral("Live View stopped."));
+    QMetaObject::invokeMethod(worker_, [this]() {
+        const CameraResult result = backend_->stopLiveView();
+        QMetaObject::invokeMethod(this, [this, result]() {
+            if (result.ok) {
+                emitLog(QStringLiteral("INFO"), QStringLiteral("Live View stopped on camera."));
+            } else {
+                emitLog(QStringLiteral("WARN"),
+                        QStringLiteral("App preview stopped, but camera Live View may still be active: %1")
+                            .arg(result.message));
+                emit errorOccurred(result.message);
+            }
+        }, Qt::QueuedConnection);
+    }, Qt::QueuedConnection);
 }
 
 void CameraSessionManager::scheduleNextPreviewTick() {
@@ -215,6 +233,94 @@ void CameraSessionManager::scheduleNextPreviewTick() {
     QTimer::singleShot(kPreviewTickDelayMs, worker_, [this]() {
         scheduleNextPreviewTick();
     });
+}
+
+void CameraSessionManager::scheduleNextCapturePoll() {
+    if (!workerCaptureMonitoring_.load()) {
+        return;
+    }
+
+    CaptureResult capture;
+    bool captureAvailable = false;
+    const CameraResult result = backend_->pollCapturedImage(capture, captureAvailable);
+    if (captureAvailable) {
+        const QString destinationDirectory = workerCaptureDirectory_;
+        QMetaObject::invokeMethod(this, [this]() {
+            setBusy(true);
+            emit transferProgressChanged(10, QStringLiteral("Camera shutter detected; downloading..."));
+        }, Qt::QueuedConnection);
+
+        if (!result.ok) {
+            QMetaObject::invokeMethod(this, [this, result]() {
+                setBusy(false);
+                emit transferProgressChanged(
+                    0, QStringLiteral("Transfer failed: %1").arg(result.message));
+                emitLog(QStringLiteral("ERROR"), result.message);
+                emit errorOccurred(result.message);
+            }, Qt::QueuedConnection);
+        } else {
+            StorageSaveResult saveResult;
+            QImage thumbnail;
+            if (!destinationDirectory.isEmpty()) {
+                StorageService storage;
+                saveResult = storage.saveCapture(
+                    capture.imageData, destinationDirectory, capture.suggestedFilename);
+                if (saveResult.ok) {
+                    QImage decoded;
+                    if (decoded.loadFromData(capture.imageData)) {
+                        thumbnail = decoded.scaled(
+                            160, 108, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+                    }
+                }
+            }
+
+            QMetaObject::invokeMethod(
+                this,
+                [this, capture, saveResult, thumbnail, destinationDirectory]() {
+                    setBusy(false);
+                    emitLog(QStringLiteral("INFO"),
+                            QStringLiteral("Physical shutter captured %1 (%2 bytes)")
+                                .arg(capture.suggestedFilename)
+                                .arg(capture.imageData.size()));
+                    emit imageCaptured(capture);
+
+                    if (destinationDirectory.isEmpty()) {
+                        emit transferProgressChanged(100, QStringLiteral("Captured"));
+                    } else if (saveResult.ok) {
+                        emit transferProgressChanged(100, QStringLiteral("Saved"));
+                        emitLog(QStringLiteral("INFO"),
+                                QStringLiteral("Saved %1").arg(saveResult.savedPath));
+                        emit captureSaved(saveResult.savedPath, thumbnail);
+                    } else {
+                        emit transferProgressChanged(0, QStringLiteral("Save failed"));
+                        emitLog(QStringLiteral("ERROR"), saveResult.errorMessage);
+                        emit captureSaveFailed(saveResult.errorMessage);
+                    }
+                },
+                Qt::QueuedConnection);
+        }
+    } else if (!result.ok && result.errorCode == CameraErrorCode::DeviceNotFound) {
+        workerCaptureMonitoring_.store(false);
+        QMetaObject::invokeMethod(this, [this, result]() {
+            lastError_ = result.message;
+            activeDevice_ = {};
+            emit activeDeviceChanged(activeDevice_);
+            setState(ConnectionState::Error);
+            emitLog(QStringLiteral("ERROR"), result.message);
+            emit errorOccurred(result.message);
+        }, Qt::QueuedConnection);
+        return;
+    }
+
+    QTimer::singleShot(50, worker_, [this]() {
+        scheduleNextCapturePoll();
+    });
+}
+
+void CameraSessionManager::setCaptureDirectory(const QString& destinationDirectory) {
+    QMetaObject::invokeMethod(worker_, [this, destinationDirectory]() {
+        workerCaptureDirectory_ = destinationDirectory;
+    }, Qt::QueuedConnection);
 }
 
 void CameraSessionManager::refreshParameters() {
@@ -275,10 +381,14 @@ void CameraSessionManager::triggerShutter(const QString& destinationDirectory) {
     if (state_ != ConnectionState::Connected || busy_) {
         return;
     }
+    setCaptureDirectory(destinationDirectory);
 
     const bool wasLiveView = liveViewActive_;
+    // Cancel any queued/in-flight preview tick before scheduling the still
+    // capture. Keep this unconditional: the UI state can already be off while
+    // a preview callback is still queued on the camera worker thread.
+    workerLiveViewRunning_.store(false);
     if (wasLiveView) {
-        workerLiveViewRunning_.store(false);
         setLiveViewActive(false);
     }
 
@@ -293,7 +403,7 @@ void CameraSessionManager::triggerShutter(const QString& destinationDirectory) {
         if (!res.ok) {
             QMetaObject::invokeMethod(this, [this, res, wasLiveView]() {
                 setBusy(false);
-                emit transferProgressChanged(0, QStringLiteral("Transfer failed"));
+                emit transferProgressChanged(0, QStringLiteral("Transfer failed: %1").arg(res.message));
                 emitLog(QStringLiteral("ERROR"), res.message);
                 emit errorOccurred(res.message);
                 if (res.errorCode == CameraErrorCode::DeviceNotFound) {

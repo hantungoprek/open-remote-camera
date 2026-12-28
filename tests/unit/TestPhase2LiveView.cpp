@@ -6,6 +6,8 @@
 #include <QSignalSpy>
 #include <QtTest>
 
+#include <atomic>
+
 namespace {
 
 QByteArray makeTestJpeg(int w, int h) {
@@ -24,6 +26,7 @@ public:
     bool failPreviews = false;
     int previewCalls = 0;
     int captureCalls = 0;
+    std::atomic<int> stopLiveViewCalls{0};
     QByteArray sampleJpeg = makeTestJpeg(160, 120);
     QString isoValue = QStringLiteral("400");
 
@@ -65,6 +68,11 @@ public:
         outCapture.imageData = sampleJpeg;
         outCapture.suggestedFilename = QStringLiteral("IMG_0001.JPG");
         outCapture.mimeType = QStringLiteral("image/jpeg");
+        return orc::CameraResult::success();
+    }
+
+    orc::CameraResult stopLiveView() override {
+        ++stopLiveViewCalls;
         return orc::CameraResult::success();
     }
 
@@ -155,6 +163,37 @@ private slots:
         manager.triggerShutter();
         QVERIFY(captureSpy.wait(1000));
         QTRY_VERIFY_WITH_TIMEOUT(manager.isLiveViewActive(), 1000);
+    }
+
+    void shutterCapturesWithLiveViewOff() {
+        auto backend = std::make_unique<MockPhase2Backend>();
+        auto* rawBackend = backend.get();
+        orc::CameraSessionManager manager(std::move(backend));
+
+        manager.connectToCamera();
+        QTRY_COMPARE_WITH_TIMEOUT(manager.state(), orc::ConnectionState::Connected, 1000);
+        manager.stopLiveView();
+
+        QSignalSpy captureSpy(&manager, &orc::CameraSessionManager::imageCaptured);
+        manager.triggerShutter();
+        QVERIFY(captureSpy.wait(1000));
+        QCOMPARE(rawBackend->captureCalls, 1);
+        QVERIFY(!manager.isLiveViewActive());
+    }
+
+    void stoppingLiveViewStopsBackendAndClearsActiveState() {
+        auto backend = std::make_unique<MockPhase2Backend>();
+        auto* rawBackend = backend.get();
+        orc::CameraSessionManager manager(std::move(backend));
+
+        manager.connectToCamera();
+        QTRY_COMPARE_WITH_TIMEOUT(manager.state(), orc::ConnectionState::Connected, 1000);
+        manager.startLiveView();
+        QVERIFY(manager.isLiveViewActive());
+
+        manager.stopLiveView();
+        QVERIFY(!manager.isLiveViewActive());
+        QTRY_COMPARE_WITH_TIMEOUT(rawBackend->stopLiveViewCalls.load(), 1, 1000);
     }
 };
 

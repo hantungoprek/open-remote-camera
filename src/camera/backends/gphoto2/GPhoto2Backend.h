@@ -33,6 +33,8 @@ public:
 
     CameraResult capturePreviewFrame(QByteArray& outJpeg) override;
     CameraResult captureImage(CaptureResult& outCapture) override;
+    CameraResult stopLiveView() override;
+    CameraResult pollCapturedImage(CaptureResult& outCapture, bool& captureAvailable) override;
 
     CameraResult getParameter(const QString& key, CameraParameter& outParam) override;
     CameraResult setParameter(const QString& key, const QString& value) override;
@@ -40,12 +42,14 @@ public:
 private:
     int openAndInitLocked(const QString& targetModel, const QString& targetPort);
     CameraResult translateError(int gpError, const QString& operation) const;
+    CameraResult downloadImageLocked(const QString& folder, const QString& name, CaptureResult& outCapture);
     void closeSessionLocked();
 
     mutable std::mutex mutex_;
     GPContext* context_ = nullptr;
     Camera* camera_ = nullptr;
     CameraDeviceInfo connectedDevice_;
+    QStringList recentlyDownloadedPaths_;
 };
 
 } // namespace orc

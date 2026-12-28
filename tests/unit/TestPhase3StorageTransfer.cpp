@@ -24,6 +24,7 @@ QByteArray makeJpeg(const QColor& color) {
 class MockPhase3Backend final : public orc::ICameraBackend {
 public:
     bool connected = false;
+    bool pendingPhysicalCapture = false;
     QByteArray payload = makeJpeg(Qt::darkCyan);
 
     QList<orc::CameraDeviceInfo> detectCameras(orc::CameraResult& outResult) override {
@@ -56,6 +57,17 @@ public:
         return orc::CameraResult::success();
     }
 
+    orc::CameraResult pollCapturedImage(orc::CaptureResult& outCapture, bool& captureAvailable) override {
+        captureAvailable = pendingPhysicalCapture;
+        if (captureAvailable) {
+            pendingPhysicalCapture = false;
+            outCapture.imageData = payload;
+            outCapture.suggestedFilename = QStringLiteral("IMG_PHYSICAL.JPG");
+            outCapture.mimeType = QStringLiteral("image/jpeg");
+        }
+        return orc::CameraResult::success();
+    }
+
     orc::CameraResult getParameter(const QString&, orc::CameraParameter&) override {
         return orc::CameraResult::failure(orc::CameraErrorCode::NotSupported, QStringLiteral("Not needed"));
     }
@@ -71,6 +83,25 @@ class TestPhase3StorageTransfer final : public QObject {
     Q_OBJECT
 
 private slots:
+    void physicalShutterCaptureIsAutomaticallySaved() {
+        QTemporaryDir tempDir;
+        QVERIFY(tempDir.isValid());
+
+        auto backend = std::make_unique<MockPhase3Backend>();
+        backend->pendingPhysicalCapture = true;
+        orc::CameraSessionManager manager(std::move(backend));
+        manager.setCaptureDirectory(tempDir.path());
+
+        QSignalSpy savedSpy(&manager, &orc::CameraSessionManager::captureSaved);
+        manager.connectToCamera();
+        QTRY_COMPARE_WITH_TIMEOUT(manager.state(), orc::ConnectionState::Connected, 1000);
+        QTRY_COMPARE_WITH_TIMEOUT(savedSpy.count(), 1, 1500);
+
+        const QString savedPath = savedSpy.first().first().toString();
+        QVERIFY(savedPath.endsWith(QStringLiteral("IMG_PHYSICAL.JPG")));
+        QVERIFY(QFile::exists(savedPath));
+    }
+
     void asyncCaptureSavesUniqueFilesAndEmitsThumbnail() {
         QTemporaryDir tempDir;
         QVERIFY(tempDir.isValid());

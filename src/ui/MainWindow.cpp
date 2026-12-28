@@ -42,6 +42,7 @@ MainWindow::MainWindow(
 
     setupUi();
     applyDarkInstrumentTheme();
+    sessionManager_->setCaptureDirectory(settingsService_->captureDirectory());
 
     connect(sessionManager_, &CameraSessionManager::camerasDetected,
             this, &MainWindow::onCamerasDetected);
@@ -55,6 +56,23 @@ MainWindow::MainWindow(
             this, &MainWindow::onActiveDeviceChanged);
     connect(sessionManager_, &CameraSessionManager::liveViewFrameReady,
             liveViewWidget_, &LiveViewWidget::setFrame);
+    connect(sessionManager_, &CameraSessionManager::imageCaptured,
+            this, [this](const CaptureResult& capture) {
+                QImage image;
+                if (image.loadFromData(capture.imageData)) {
+                    liveViewWidget_->showCapturedImage(image);
+                }
+            });
+    connect(liveViewWidget_, &LiveViewWidget::capturedImageDisplayChanged,
+            this, [this](bool showing) {
+                if (showing) {
+                    liveViewBtn_->setText(QStringLiteral("Return to Live View"));
+                } else {
+                    liveViewBtn_->setText(sessionManager_->isLiveViewActive()
+                        ? QStringLiteral("Stop Live View")
+                        : QStringLiteral("Start Live View"));
+                }
+            });
     connect(sessionManager_, &CameraSessionManager::parametersUpdated,
             this, &MainWindow::onParametersUpdated);
     connect(sessionManager_, &CameraSessionManager::transferProgressChanged,
@@ -579,6 +597,13 @@ void MainWindow::onLiveViewToggleClicked() {
     if (sessionManager_->state() != ConnectionState::Connected) {
         return;
     }
+    if (liveViewWidget_->isShowingCapturedImage()) {
+        liveViewWidget_->resumeLiveFrames();
+        if (!sessionManager_->isLiveViewActive()) {
+            sessionManager_->startLiveView();
+        }
+        return;
+    }
     if (sessionManager_->isLiveViewActive()) {
         sessionManager_->stopLiveView();
     } else {
@@ -627,6 +652,7 @@ void MainWindow::onBrowseFolderClicked() {
         current);
     if (!chosen.isEmpty()) {
         settingsService_->setCaptureDirectory(chosen);
+        sessionManager_->setCaptureDirectory(chosen);
         folderPathLabel_->setText(QDir::toNativeSeparators(chosen));
         updateStorageSpaceLabel();
     }
@@ -694,7 +720,9 @@ void MainWindow::onStateChanged(ConnectionState state) {
 
 void MainWindow::onLiveViewStateChanged(bool active) {
     liveViewWidget_->setLiveViewActive(active);
-    liveViewBtn_->setText(active ? QStringLiteral("Stop Live View") : QStringLiteral("Start Live View"));
+    liveViewBtn_->setText(liveViewWidget_->isShowingCapturedImage()
+        ? QStringLiteral("Return to Live View")
+        : (active ? QStringLiteral("Stop Live View") : QStringLiteral("Start Live View")));
 }
 
 void MainWindow::onBusyStateChanged(bool busy) {

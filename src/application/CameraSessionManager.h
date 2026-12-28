@@ -51,6 +51,7 @@ public slots:
     void setParameter(const QString& key, const QString& value);
     void triggerAutofocus();
     void triggerShutter(const QString& destinationDirectory = QString());
+    void setCaptureDirectory(const QString& destinationDirectory);
 
 signals:
     void stateChanged(orc::ConnectionState newState);
@@ -73,6 +74,7 @@ private:
     void setBusy(bool busy);
     void emitLog(const QString& level, const QString& text);
     void scheduleNextPreviewTick();
+    void scheduleNextCapturePoll();
     QList<CameraParameter> readTrackedParametersLocked();
 
     std::unique_ptr<ICameraBackend> backend_;
@@ -80,7 +82,9 @@ private:
     QObject* worker_ = nullptr;
 
     std::atomic<bool> workerLiveViewRunning_{false};
+    std::atomic<bool> workerCaptureMonitoring_{false};
     int consecutivePreviewErrors_ = 0;
+    QString workerCaptureDirectory_;
 
     ConnectionState state_ = ConnectionState::Disconnected;
     bool liveViewActive_ = false;

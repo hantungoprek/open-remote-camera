@@ -18,13 +18,37 @@ LiveViewWidget::LiveViewWidget(QWidget* parent)
 }
 
 void LiveViewWidget::setFrame(const QImage& frame) {
+    if (showingCapturedImage_) {
+        return;
+    }
     currentFrame_ = frame;
+    update();
+}
+
+void LiveViewWidget::showCapturedImage(const QImage& image) {
+    if (image.isNull()) {
+        return;
+    }
+    currentFrame_ = image;
+    showingCapturedImage_ = true;
+    emit capturedImageDisplayChanged(true);
+    update();
+}
+
+void LiveViewWidget::resumeLiveFrames() {
+    if (!showingCapturedImage_) {
+        return;
+    }
+    showingCapturedImage_ = false;
+    emit capturedImageDisplayChanged(false);
     update();
 }
 
 void LiveViewWidget::clearFrame() {
     currentFrame_ = QImage();
+    showingCapturedImage_ = false;
     panOffset_ = QPoint();
+    emit capturedImageDisplayChanged(false);
     update();
 }
 
@@ -33,7 +57,9 @@ void LiveViewWidget::setLiveViewActive(bool active) {
         liveViewActive_ = active;
         if (!active) {
             currentFrame_ = QImage();
+            showingCapturedImage_ = false;
             panOffset_ = QPoint();
+            emit capturedImageDisplayChanged(false);
         }
         update();
     }
