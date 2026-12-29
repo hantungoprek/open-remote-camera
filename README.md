@@ -7,7 +7,7 @@ Open-source cross-platform desktop application for USB-tethered remote camera sh
 | Platform | Minimum Version | Build Status | Real Camera Status |
 |----------|-----------------|--------------|--------------------|
 | macOS | Ventura 13 | Verified (Qt 6.8.3, libgphoto2 2.5.34) | Tested with Canon EOS 60D |
-| Windows | Windows 10 | Packaging script provided | Not yet tested |
+| Windows | Windows 10 | Verified | FAIL...!!! |
 | Linux | Ubuntu 24.04 LTS | Packaging script provided | Not yet tested |
 
 See [docs/CAMERA_COMPATIBILITY.md](docs/CAMERA_COMPATIBILITY.md) for camera-specific capability notes.
